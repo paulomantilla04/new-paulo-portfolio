@@ -37,13 +37,13 @@ function DotItem({ index, total, scrollYProgress }: DotItemProps) {
   const backgroundColor = useTransform(
     scrollYProgress,
     [threshold, threshold + range],
-    ["#000000", "#2CFF68"]
+    ["#000000", "#FF8B2C"]
   );
 
   return (
     <motion.div
       style={{ backgroundColor }}
-      className="relative z-10 mt-5 h-3 w-3 shrink-0 rounded-full border-2 border-[#2CFF68]"
+      className="relative z-10 mt-5 h-3 w-3 shrink-0 rounded-full border-2 border-[#FF8B2C]"
     />
   );
 }
@@ -69,8 +69,8 @@ export default function ExperienceSection() {
             text={t.experience.title}
             speed={2}
             delay={0}
-            color="#2CFF68"
-            shineColor="#A3FFC0"
+            color="#FF8B2C"
+            shineColor="#FFB478"
             spread={150}
             direction="left"
             yoyo={false}
@@ -84,7 +84,7 @@ export default function ExperienceSection() {
           <div className="absolute left-3.25 top-0 h-full w-0.75 -translate-x-1/2 rounded-full bg-white/10" />
           <motion.div
             style={{ height: lineHeight }}
-            className="absolute left-3.25 top-0 w-0.75 -translate-x-1/2 rounded-full bg-[#2CFF68]"
+            className="absolute left-3.25 top-0 w-0.75 -translate-x-1/2 rounded-full bg-[#FF8B2C]"
           />
 
           {EXPERIENCES.map((exp, index) => {
@@ -118,7 +118,7 @@ export default function ExperienceSection() {
                     className={`${specialGothicExpandedOne.className} text-md md:text-lg`}
                   >
                     <span className="text-white">{item.role}</span>{" "}
-                    <span className="text-[#2CFF68]">{exp.company}</span>
+                    <span className="text-[#FF8B2C]">{exp.company}</span>
                   </h3>
                   <p
                     className={`${montserrat.className} mt-3 text-sm leading-relaxed text-white/60`}

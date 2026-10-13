@@ -104,7 +104,7 @@ export default function LanguageSwitcher() {
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={toggle}
-        className="flex items-center gap-2 px-4 py-2 font-bold text-white hover:text-[#2CFF68] cursor-pointer select-none transition-colors duration-200"
+        className="flex items-center gap-2 px-4 py-2 font-bold text-white hover:text-[#FF8B2C] cursor-pointer select-none transition-colors duration-200"
       >
         {FLAGS[lang]}
         {lang.toUpperCase()}
@@ -134,7 +134,7 @@ export default function LanguageSwitcher() {
                       onClick={() => choose(option.value)}
                       className={`flex items-center justify-between gap-3 px-4 py-2 font-bold cursor-pointer select-none rounded-xl transition-colors duration-200 ${
                         isActive
-                          ? "text-[#2CFF68]"
+                          ? "text-[#FF8B2C]"
                           : "text-white hover:bg-white/10"
                       }`}
                     >

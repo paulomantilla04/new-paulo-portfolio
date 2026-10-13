@@ -26,7 +26,7 @@
   }
 
   ::selection {
-    @apply bg-[#2CFF68] text-black;
+    @apply bg-[#FF8B2C] text-black;
   }
 }
 

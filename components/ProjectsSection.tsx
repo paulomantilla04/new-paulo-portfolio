@@ -186,7 +186,7 @@ function ProjectCard({
                   {project.highlights.map((highlight) => (
                     <li key={highlight} className="flex gap-2 items-center">
                       <span className="shrink-0">
-                        <RiCheckboxCircleLine className="text-[#2CFF68] text-lg" />
+                        <RiCheckboxCircleLine className="text-[#FF8B2C] text-lg" />
                       </span>
                       <p className={`${montserrat.className} text-white/80 text-sm leading-relaxed`}>
                         {highlight}
@@ -310,8 +310,8 @@ export default function ProjectsSection() {
             <ShinyText
               text={t.projects.title}
               speed={2}
-              color="#2CFF68"
-              shineColor="#A3FFC0"
+              color="#FF8B2C"
+              shineColor="#FFB478"
               spread={150}
               direction="left"
               className={`text-4xl font-black lg:text-6xl ${specialGothicExpandedOne.className}`}

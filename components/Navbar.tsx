@@ -55,11 +55,11 @@ export default function Navbar() {
               href={`#${section.id}`}
               onClick={(e) => handleClick(e, section.id)}
               className={`group relative px-5 py-2 font-bold cursor-pointer select-none z-10 transition-colors duration-200 ${
-                isActive ? "text-black" : "text-white hover:text-[#2CFF68]"
+                isActive ? "text-black" : "text-white hover:text-[#FF8B2C]"
               }`}
             >
               <motion.div
-                className="absolute inset-0 bg-[#2CFF68] rounded-xl -z-10"
+                className="absolute inset-0 bg-[#FF8B2C] rounded-xl -z-10"
                 initial={false}
                 animate={{ opacity: isActive ? 1 : 0 }}
                 transition={{ duration: 0.2, ease: "easeInOut" }}
@@ -84,7 +84,7 @@ export default function Navbar() {
         aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
         aria-expanded={isOpen}
         onClick={() => setIsOpen((v) => !v)}
-        className="md:hidden fixed top-6 right-6 z-50 p-3 rounded-2xl bg-black/40 backdrop-blur-md border-[6px] border-black/20 text-[#2CFF68] cursor-pointer"
+        className="md:hidden fixed top-6 right-6 z-50 p-3 rounded-2xl bg-black/40 backdrop-blur-md border-[6px] border-black/20 text-[#FF8B2C] cursor-pointer"
       >
         {isOpen ? <RiCloseLine size={24} /> : <RiMenuLine size={24} />}
       </button>
@@ -109,7 +109,7 @@ export default function Navbar() {
                   className="relative px-5 py-3 font-bold cursor-pointer select-none z-10 transition-colors duration-200 text-center rounded-xl"
                 >
                   <motion.div
-                    className="absolute inset-0 bg-[#2CFF68] rounded-xl -z-10"
+                    className="absolute inset-0 bg-[#FF8B2C] rounded-xl -z-10"
                     initial={false}
                     animate={{ opacity: isActive ? 1 : 0 }}
                     transition={{ duration: 0.2, ease: "easeInOut" }}

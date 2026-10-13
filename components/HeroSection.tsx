@@ -26,15 +26,15 @@ export default function HeroSection() {
   return (
     <section id="inicio" className="relative w-full h-screen overflow-hidden">
       <div className="absolute inset-0 z-0">
-        <CRTWarp color="#ff3971" waveAmplitude={isMobile ? 1 : 0.5} speed={0.5} curvature={isMobile ? 0.1 : 0.3} waveFrequency={isMobile ? 3 : 6} />
+        <CRTWarp color="#8F39FF" waveAmplitude={isMobile ? 1 : 0.5} speed={0.5} curvature={isMobile ? 0.1 : 0.3} waveFrequency={isMobile ? 3 : 6} />
       </div>
 
       <div className="absolute inset-0 z-1 bg-linearj-to-b from-transparent to-black pointer-events-none" />
 
       <div className={`relative z-10 flex flex-col items-center justify-center h-full text-white `}>
-        <h1 className={`text-4xl lg:text-6xl font-black ${specialGothicExpandedOne.className} text-center leading-tight max-w-2xl`}>{t.hero.greetingPrefix}<span className="text-[#2CFF68]">{t.hero.name}</span></h1>
+        <h1 className={`text-4xl lg:text-6xl font-black ${specialGothicExpandedOne.className} text-center leading-tight max-w-2xl`}>{t.hero.greetingPrefix}<span className="text-[#FF8B2C]">{t.hero.name}</span></h1>
         <p className={`text-md px-6 lg:text-xl mt-4 text-white font-medium ${montserrat.className} text-center max-w-2xl`}>
-          {t.hero.descriptionPrefix}<span className="text-[#2CFF68] font-bold">{t.hero.roleSoftware}</span>{t.hero.and}<span className="text-[#2CFF68] font-bold">{t.hero.roleWeb}</span>{t.hero.descriptionSuffix}
+          {t.hero.descriptionPrefix}<span className="text-[#FF8B2C] font-bold">{t.hero.roleSoftware}</span>{t.hero.and}<span className="text-[#FF8B2C] font-bold">{t.hero.roleWeb}</span>{t.hero.descriptionSuffix}
         </p>
         <div className="flex flex-col items-center gap-4 mt-8 md:justify-start">
           <ProjectWizard />

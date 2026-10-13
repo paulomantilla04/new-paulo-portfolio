@@ -26,9 +26,9 @@ export default function Footer() {
     >
       <div className="pointer-events-none absolute inset-0 z-0">
       <Grainient
-          color1="#ff0048"
+          color1="#9000FF"
           color2="#000000"
-          color3="#731c1c"
+          color3="#421C73"
           timeSpeed={0.1}
           colorBalance={0}
           warpStrength={4}
@@ -56,7 +56,7 @@ export default function Footer() {
       <div className="relative z-10 flex flex-col items-center justify-center gap-6 text-center">
 
         <h1 className={`${specialGothicExpandedOne.className} text-white font-bold text-4xl md:text-6xl uppercase`}>
-          Paulo <span className="text-[#2cff68]">Mantilla</span>
+          Paulo <span className="text-[#FF8B2C]">Mantilla</span>
         </h1>
 
         <p
