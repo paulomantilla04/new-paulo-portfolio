@@ -25,7 +25,7 @@ export default function HeroSection() {
     <section id="inicio" className="relative w-full h-screen overflow-hidden bg-black">
       <div className="absolute inset-0 z-0">
         <GradientASCII
-          colors={["#1e3fd8", "#f6f8ff", "#a5d8ff", "#38bdf8"]}
+          colors={["#ff007e", "#fff6fb", "#ffa5de", "#f838b1"]}
         />
       </div>
 

@@ -30,7 +30,7 @@ export default function Footer() {
           pattern="line"
           wave="silk"
           interactive={false}
-          color="#1E3FD8"
+          color="#ec4899"
           backgroundColor="#000000"
         />
       </div>

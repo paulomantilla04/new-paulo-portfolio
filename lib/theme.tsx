@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
  * y se aplicará automáticamente en textos destacados, botones, selección de texto,
  * barra de navegación, línea de experiencia, proyectos y wizard.
  */
-const BRAND_COLOR = "#FFD23F";
+const BRAND_COLOR = "#3BE36E";
 
 /**
  * Opcional: cambia a un HEX específico si quieres controlar manualmente
