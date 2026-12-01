@@ -57,6 +57,8 @@ export const es = {
     highlightsLabel: "LOGROS DESTACADOS",
     galleryLabel: "GALERÍA",
     viewSite: "Sitio Web",
+    stackLabel: "Stack",
+    openLightbox: "Ampliar imagen",
     previewAlt: "Vista previa de {name}",
     prevImage: "Imagen anterior",
     nextImage: "Imagen siguiente",

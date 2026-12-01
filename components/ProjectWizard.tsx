@@ -320,7 +320,7 @@ export default function ProjectWizard() {
 
                     <div className="mx-6 mt-4 h-0.5 overflow-hidden rounded-full bg-white/10">
                       <motion.div
-                        className="h-full rounded-full bg-[#FF8B2C]"
+                        className="h-full rounded-full bg-brand"
                         animate={{
                           width: `${((currentStep + 1) / totalSteps) * 100}%`,
                         }}
@@ -329,7 +329,7 @@ export default function ProjectWizard() {
                     </div>
                   </div>
 
-                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6">
+                  <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-6 py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     <AnimatePresence mode="wait" custom={direction}>
                       <motion.div
                         key={currentStep}
@@ -404,7 +404,7 @@ export default function ProjectWizard() {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0 }}
                           transition={stepTransition}
-                          className={`${montserrat.className} px-6 pb-2 pt-3 text-center text-[0.8rem] text-[#FF8B2C]/70`}
+                          className={`${montserrat.className} px-6 pb-2 pt-3 text-center text-[0.8rem] text-brand/70`}
                         >
                           {hintMessage()}
                         </motion.p>
@@ -434,7 +434,7 @@ export default function ProjectWizard() {
                         disabled={!isStepValid() || isSending}
                         className={`${montserrat.className} flex min-h-11 items-center gap-1 rounded-full px-6 py-3 text-sm font-bold transition-all duration-200 ${
                           isStepValid() && !isSending
-                            ? "cursor-pointer bg-[#FF8B2C] text-black hover:bg-[#FFB478]"
+                            ? "cursor-pointer bg-brand text-brand-foreground hover:bg-brand-light"
                             : "cursor-not-allowed bg-white/10 text-white/30"
                         }`}
                       >
@@ -494,8 +494,8 @@ function StepProjectType({
               aria-pressed={selected}
               className={`w-full cursor-pointer rounded-xl border p-4 text-left transition-all ${
                 selected
-                  ? "border-[#FF8B2C] bg-[#FF8B2C]/10"
-                  : "border-white/10 hover:border-[#FF8B2C]/50"
+                  ? "border-brand bg-brand/10"
+                  : "border-white/10 hover:border-brand/50"
               }`}
             >
               <div className="text-2xl mb-2 [&>svg]:w-6 [&>svg]:h-6">
@@ -545,7 +545,7 @@ function StepFeatures({ formData, setFormData, montserrat, t }: StepProps) {
               aria-pressed={selected}
               className={`${montserrat.className} cursor-pointer rounded-full border px-4 py-2 text-sm transition-all ${
                 selected
-                  ? "border-[#FF8B2C] bg-[#FF8B2C]/10 text-[#FFB478]"
+                  ? "border-brand bg-brand/10 text-brand-light"
                   : "border-white/10 text-white/60 hover:border-white/30"
               }`}
             >
@@ -579,8 +579,8 @@ function StepBudget({ formData, setFormData, montserrat, t }: StepProps) {
               aria-pressed={selected}
               className={`w-full cursor-pointer rounded-xl border p-4 text-left transition-all ${
                 selected
-                  ? "border-[#FF8B2C] bg-[#FF8B2C]/10"
-                  : "border-white/10 hover:border-[#FF8B2C]/50"
+                  ? "border-brand bg-brand/10"
+                  : "border-white/10 hover:border-brand/50"
               }`}
             >
               <p className={`${montserrat.className} text-white/80 text-sm`}>
@@ -623,8 +623,8 @@ function StepTimeline({ formData, setFormData, montserrat, t }: StepProps) {
               aria-pressed={selected}
               className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border p-4 text-left transition-all ${
                 selected
-                  ? "border-[#FF8B2C] bg-[#FF8B2C]/10"
-                  : "border-white/10 hover:border-[#FF8B2C]/50"
+                  ? "border-brand bg-brand/10"
+                  : "border-white/10 hover:border-brand/50"
               }`}
             >
               <span className="text-xl [&>svg]:w-5 [&>svg]:h-5">
@@ -655,7 +655,7 @@ function StepDescription({ formData, setFormData, montserrat, t }: StepProps) {
       <textarea
         rows={5}
         placeholder={t.steps.description.placeholder}
-        className={`${montserrat.className} w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white text-sm resize-none focus:outline-none focus:border-[#FF8B2C]/50 transition-colors placeholder:text-white/30`}
+        className={`${montserrat.className} w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white text-sm resize-none focus:outline-none focus:border-brand/50 transition-colors placeholder:text-white/30`}
         value={formData.description}
         onChange={(e) =>
           setFormData((prev) => ({ ...prev, description: e.target.value }))
@@ -677,7 +677,7 @@ const contactOptions = [
 ];
 
 function StepContact({ formData, setFormData, montserrat, t }: StepProps) {
-  const inputClass = `${montserrat.className} w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#FF8B2C]/50 transition-colors placeholder:text-white/30`;
+  const inputClass = `${montserrat.className} w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-brand/50 transition-colors placeholder:text-white/30`;
   const labelClass = `${montserrat.className} block text-white/50 text-xs mb-1`;
 
   const emailTouched = formData.email.trim() !== "";
@@ -685,7 +685,7 @@ function StepContact({ formData, setFormData, montserrat, t }: StepProps) {
   const emailInputClass = `${montserrat.className} w-full bg-white/5 border rounded-xl px-4 py-3 text-white text-sm focus:outline-none transition-colors placeholder:text-white/30 ${
     emailInvalid
       ? "border-red-500/60 focus:border-red-500"
-      : "border-white/10 focus:border-[#FF8B2C]/50"
+      : "border-white/10 focus:border-brand/50"
   }`;
 
   return (
@@ -708,8 +708,8 @@ function StepContact({ formData, setFormData, montserrat, t }: StepProps) {
               aria-pressed={selected}
               className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border p-4 text-left transition-all ${
                 selected
-                  ? "border-[#FF8B2C] bg-[#FF8B2C]/10"
-                  : "border-white/10 hover:border-[#FF8B2C]/50"
+                  ? "border-brand bg-brand/10"
+                  : "border-white/10 hover:border-brand/50"
               }`}
             >
               <span className="text-xl [&>svg]:w-5 [&>svg]:h-5">

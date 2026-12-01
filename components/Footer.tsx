@@ -2,7 +2,7 @@
 
 import { Montserrat, Special_Gothic_Expanded_One } from "next/font/google";
 import Button from "@/components/Button";
-import Grainient from "@/components/Grainient";
+import PatternWaves from "@/components/PatternWaves";
 import { FaGithub, FaLinkedin, FaInstagram } from "react-icons/fa";
 import { useT } from "@/lib/i18n/context";
 
@@ -25,38 +25,23 @@ export default function Footer() {
       className="relative w-full bg-black py-16 px-6 flex flex-col items-center justify-center gap-6 text-center overflow-hidden"
     >
       <div className="pointer-events-none absolute inset-0 z-0">
-      <Grainient
-          color1="#9000FF"
-          color2="#000000"
-          color3="#421C73"
-          timeSpeed={0.1}
-          colorBalance={0}
-          warpStrength={4}
-          warpFrequency={12}
-          warpSpeed={6}
-          warpAmplitude={80}
-          blendAngle={106}
-          blendSoftness={0}
-          rotationAmount={220}
-          noiseScale={2}
-          grainAmount={0.4}
-          grainScale={10}
-          grainAnimated
-          contrast={2}
-          gamma={1}
-          saturation={0.8}
-          centerX={0}
-          centerY={0}
-          zoom={1}
+        <PatternWaves
+          preset="lines"
+          pattern="line"
+          wave="silk"
+          interactive={false}
+          color="#1E3FD8"
+          backgroundColor="#000000"
         />
       </div>
+      <div className="pointer-events-none absolute inset-0 z-1 bg-linear-to-b from-black via-transparent to-transparent" />
 
 
 
       <div className="relative z-10 flex flex-col items-center justify-center gap-6 text-center">
 
         <h1 className={`${specialGothicExpandedOne.className} text-white font-bold text-4xl md:text-6xl uppercase`}>
-          Paulo <span className="text-[#FF8B2C]">Mantilla</span>
+          Paulo <span className="text-brand">Mantilla</span>
         </h1>
 
         <p
