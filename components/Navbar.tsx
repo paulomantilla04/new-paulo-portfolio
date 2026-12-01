@@ -1,10 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Montserrat } from "next/font/google";
 import { AnimatePresence, motion } from "motion/react";
 import { RiCloseLine, RiMenuLine } from "@remixicon/react";
 import { useT } from "@/lib/i18n/context";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { THEME } from "@/lib/theme";
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
 
 const SECTION_IDS = ["inicio", "experiencia", "proyectos", "contacto"] as const;
 
@@ -46,7 +53,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="hidden md:flex fixed top-6 left-1/2 -translate-x-1/2 z-100 items-center gap-2 px-2 py-2 rounded-2xl bg-black/40 backdrop-blur-md border-[6px] border-black/20">
+      <nav className={`${montserrat.className} hidden md:flex fixed top-6 left-1/2 -translate-x-1/2 z-100 items-center gap-2 px-2 py-2 rounded-2xl bg-black/40 backdrop-blur-md border-[6px] border-black/20`}>
         {SECTIONS.map((section) => {
           const isActive = activeId === section.id;
           return (
@@ -55,11 +62,11 @@ export default function Navbar() {
               href={`#${section.id}`}
               onClick={(e) => handleClick(e, section.id)}
               className={`group relative px-5 py-2 font-bold cursor-pointer select-none z-10 transition-colors duration-200 ${
-                isActive ? "text-black" : "text-white hover:text-[#FF8B2C]"
+                isActive ? "text-brand-foreground" : "text-white hover:text-brand"
               }`}
             >
               <motion.div
-                className="absolute inset-0 bg-[#FF8B2C] rounded-xl -z-10"
+                className="absolute inset-0 bg-brand rounded-xl -z-10"
                 initial={false}
                 animate={{ opacity: isActive ? 1 : 0 }}
                 transition={{ duration: 0.2, ease: "easeInOut" }}
@@ -84,7 +91,7 @@ export default function Navbar() {
         aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
         aria-expanded={isOpen}
         onClick={() => setIsOpen((v) => !v)}
-        className="md:hidden fixed top-6 right-6 z-50 p-3 rounded-2xl bg-black/40 backdrop-blur-md border-[6px] border-black/20 text-[#FF8B2C] cursor-pointer"
+        className="md:hidden fixed top-6 right-6 z-50 p-3 rounded-2xl bg-black/40 backdrop-blur-md border-[6px] border-black/20 text-brand cursor-pointer"
       >
         {isOpen ? <RiCloseLine size={24} /> : <RiMenuLine size={24} />}
       </button>
@@ -96,7 +103,7 @@ export default function Navbar() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -8 }}
             transition={{ duration: 0.2, ease: "easeInOut" }}
-            className="md:hidden fixed top-20 right-6 z-100 min-w-45 flex flex-col gap-1 p-2 rounded-2xl bg-black/80 backdrop-blur-md border-[6px] border-black/20 origin-top-right"
+            className={`${montserrat.className} md:hidden fixed top-20 right-6 z-100 min-w-45 flex flex-col gap-1 p-2 rounded-2xl bg-black/80 backdrop-blur-md border-[6px] border-black/20 origin-top-right`}
           >
             {SECTIONS.map((section) => {
               const isActive = activeId === section.id;
@@ -105,11 +112,11 @@ export default function Navbar() {
                   key={section.id}
                   href={`#${section.id}`}
                   onClick={(e) => handleClick(e, section.id)}
-                  style={{ color: isActive ? "#000" : "#fff" }}
+                  style={{ color: isActive ? THEME.brandForeground : "#fff" }}
                   className="relative px-5 py-3 font-bold cursor-pointer select-none z-10 transition-colors duration-200 text-center rounded-xl"
                 >
                   <motion.div
-                    className="absolute inset-0 bg-[#FF8B2C] rounded-xl -z-10"
+                    className="absolute inset-0 bg-brand rounded-xl -z-10"
                     initial={false}
                     animate={{ opacity: isActive ? 1 : 0 }}
                     transition={{ duration: 0.2, ease: "easeInOut" }}
