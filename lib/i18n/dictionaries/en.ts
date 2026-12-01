@@ -57,6 +57,8 @@ export const en: Dictionary = {
     highlightsLabel: "KEY ACHIEVEMENTS",
     galleryLabel: "GALLERY",
     viewSite: "Website",
+    stackLabel: "Tech stack",
+    openLightbox: "Expand image",
     previewAlt: "Preview of {name}",
     prevImage: "Previous image",
     nextImage: "Next image",
