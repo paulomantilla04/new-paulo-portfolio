@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { Montserrat, Special_Gothic_Expanded_One } from "next/font/google";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  type Variants,
+} from "motion/react";
 import { FaGithub } from "react-icons/fa";
 import {
   FiChevronLeft,
@@ -103,9 +108,46 @@ type LightboxState = {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+// Same entrance curve and blur reveal as HeroSection.
+const EASE_OUT = [0.3, 1, 0.8, 1] as const;
+const STAGGER = 0.12;
+
+// The projects block is tall (especially stacked on mobile), so trigger on a
+// small visible fraction plus a negative bottom margin instead of a large amount.
+const REVEAL_VIEWPORT = { once: true, amount: 0.15, margin: "0px 0px -80px 0px" };
+
+const getRevealVariants = (reduceMotion: boolean) => {
+  const container: Variants = {
+    hidden: {},
+    visible: {
+      transition: reduceMotion ? { staggerChildren: 0 } : { staggerChildren: STAGGER },
+    },
+  };
+
+  const item: Variants = reduceMotion
+    ? {
+        hidden: { opacity: 0 },
+        visible: { opacity: 1, transition: { duration: 0.3, ease: "easeOut" } },
+      }
+    : {
+        hidden: { opacity: 0, y: 24, filter: "blur(8px)" },
+        visible: {
+          opacity: 1,
+          y: 0,
+          filter: "blur(0px)",
+          transition: { duration: 0.8, ease: EASE_OUT },
+          // Drop the filter once settled so no ancestor keeps a containing block.
+          transitionEnd: { filter: "none" },
+        },
+      };
+
+  return { container, item };
+};
+
 export default function ProjectsSection() {
   const t = useT();
   const shouldReduceMotion = useReducedMotion();
+  const revealVariants = getRevealVariants(Boolean(shouldReduceMotion));
   const [activeProjectIndex, setActiveProjectIndex] = useState(0);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [slideDirection, setSlideDirection] = useState(1);
@@ -216,10 +258,10 @@ export default function ProjectsSection() {
       >
         <div className="relative z-40 mx-auto max-w-5xl">
           <motion.div
-            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-            viewport={{ once: true, margin: "-60px" }}
+            variants={revealVariants.item}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.5, margin: "0px 0px -60px 0px" }}
             className="mb-12 text-center"
           >
             <ShinyText
@@ -234,14 +276,14 @@ export default function ProjectsSection() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
-            viewport={{ once: true, margin: "-60px" }}
+            variants={revealVariants.container}
+            initial="hidden"
+            whileInView="visible"
+            viewport={REVEAL_VIEWPORT}
             className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[310px_minmax(0,1fr)] lg:gap-8"
           >
             {/* Left column: Project selector + Stack (desktop) */}
-            <aside className="flex flex-col gap-5">
+            <motion.aside variants={revealVariants.item} className="flex flex-col gap-5">
               <div
                 role="tablist"
                 aria-label={t.projects.title}
@@ -358,10 +400,13 @@ export default function ProjectsSection() {
                   </motion.div>
                 </AnimatePresence>
               </div>
-            </aside>
+            </motion.aside>
 
             {/* Right column: Active project showcase stage (borderless) */}
-            <div className="overflow-hidden rounded-2xl bg-[#080808]">
+            <motion.div
+              variants={revealVariants.item}
+              className="overflow-hidden rounded-2xl bg-[#080808]"
+            >
               {/* Interactive Gallery Viewport */}
               <div className="p-3 sm:p-4 md:p-5">
                 <div
@@ -603,7 +648,7 @@ export default function ProjectsSection() {
                   </motion.div>
                 </AnimatePresence>
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         </div>
       </section>
