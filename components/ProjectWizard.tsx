@@ -1,6 +1,11 @@
 "use client";
 
-import { useState, useEffect, useSyncExternalStore } from "react";
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { FiX, FiChevronRight, FiChevronLeft } from "react-icons/fi";
@@ -100,15 +105,48 @@ type StepProps = {
 
 const getStepVariants = (shouldReduceMotion: boolean) => ({
   enter: (dir: number) => ({
-    x: shouldReduceMotion ? "0%" : dir > 0 ? "60%" : "-60%",
+    x: shouldReduceMotion ? 0 : dir > 0 ? 24 : -24,
     opacity: shouldReduceMotion ? 1 : 0,
   }),
-  center: { x: "0%", opacity: 1 },
+  center: { x: 0, opacity: 1 },
   exit: (dir: number) => ({
-    x: shouldReduceMotion ? "0%" : dir > 0 ? "-60%" : "60%",
+    x: shouldReduceMotion ? 0 : dir > 0 ? -24 : 24,
     opacity: shouldReduceMotion ? 1 : 0,
   }),
 });
+
+const smoothEase = [0.3, 1, 0.8, 1] as const;
+
+const getResizeTransition = (shouldReduceMotion: boolean) =>
+  shouldReduceMotion
+    ? { duration: 0 }
+    : { type: "spring" as const, stiffness: 280, damping: 32 };
+
+// Measures an element's border box (unaffected by transforms) via ResizeObserver.
+function useElementSize<T extends HTMLElement>() {
+  const [size, setSize] = useState<{ width: number; height: number } | null>(
+    null,
+  );
+  const ref = useCallback((node: T | null) => {
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const box = entry.borderBoxSize?.[0];
+      const width = box ? box.inlineSize : node.offsetWidth;
+      const height = box ? box.blockSize : node.offsetHeight;
+      setSize((prev) =>
+        prev && prev.width === width && prev.height === height
+          ? prev
+          : { width, height },
+      );
+    });
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      setSize(null);
+    };
+  }, []);
+  return [ref, size] as const;
+}
 
 export default function ProjectWizard() {
   const t = useT();
@@ -131,9 +169,20 @@ export default function ProjectWizard() {
     ? { duration: 0 }
     : { type: "spring" as const, stiffness: 300, damping: 25 };
   const stepTransition = {
-    duration: shouldReduceMotion ? 0 : 0.3,
-    ease: "easeInOut" as const,
+    duration: shouldReduceMotion ? 0 : 0.24,
+    ease: smoothEase,
   };
+  const resizeTransition = getResizeTransition(Boolean(shouldReduceMotion));
+  const [stepsRef, stepsSize] = useElementSize<HTMLDivElement>();
+  const [labelRef, labelSize] = useElementSize<HTMLSpanElement>();
+  const isLastStep = currentStep === totalSteps - 1;
+  const primaryLabel = isLastStep
+    ? formData.contact === "Whatsapp"
+      ? w.openWhatsapp
+      : isSending
+        ? w.sending
+        : w.send
+    : w.continue;
   const progressTransition = {
     duration: shouldReduceMotion ? 0 : 0.4,
     ease: "easeInOut" as const,
@@ -329,85 +378,101 @@ export default function ProjectWizard() {
                     </div>
                   </div>
 
-                  <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-6 py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    <AnimatePresence mode="wait" custom={direction}>
-                      <motion.div
-                        key={currentStep}
-                        custom={direction}
-                        variants={stepVariants}
-                        initial="enter"
-                        animate="center"
-                        exit="exit"
-                        transition={stepTransition}
-                      >
-                        {currentStep === 0 && (
-                          <StepProjectType
-                            formData={formData}
-                            setFormData={setFormData}
-                            montserrat={montserrat}
-                            specialGothic={specialGothicExpandedOne}
-                            t={w}
-                          />
-                        )}
-                        {currentStep === 1 && (
-                          <StepFeatures
-                            formData={formData}
-                            setFormData={setFormData}
-                            montserrat={montserrat}
-                            t={w}
-                          />
-                        )}
-                        {currentStep === 2 && (
-                          <StepBudget
-                            formData={formData}
-                            setFormData={setFormData}
-                            montserrat={montserrat}
-                            t={w}
-                          />
-                        )}
-                        {currentStep === 3 && (
-                          <StepTimeline
-                            formData={formData}
-                            setFormData={setFormData}
-                            montserrat={montserrat}
-                            t={w}
-                          />
-                        )}
-                        {currentStep === 4 && (
-                          <StepDescription
-                            formData={formData}
-                            setFormData={setFormData}
-                            montserrat={montserrat}
-                            t={w}
-                          />
-                        )}
-                        {currentStep === 5 && (
-                          <StepContact
-                            formData={formData}
-                            setFormData={setFormData}
-                            montserrat={montserrat}
-                            t={w}
-                          />
-                        )}
-                      </motion.div>
-                    </AnimatePresence>
+                  <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {/* Animates the measured content height; the scroll container above keeps
+                        handling overflow when the step exceeds the sheet's available space. */}
+                    <motion.div
+                      className="overflow-hidden"
+                      initial={false}
+                      animate={{ height: stepsSize?.height ?? "auto" }}
+                      transition={resizeTransition}
+                    >
+                      <div ref={stepsRef} className="relative px-6 py-6">
+                        <AnimatePresence
+                          mode="popLayout"
+                          initial={false}
+                          custom={direction}
+                        >
+                          <motion.div
+                            key={currentStep}
+                            custom={direction}
+                            variants={stepVariants}
+                            initial="enter"
+                            animate="center"
+                            exit="exit"
+                            transition={stepTransition}
+                          >
+                            {currentStep === 0 && (
+                              <StepProjectType
+                                formData={formData}
+                                setFormData={setFormData}
+                                montserrat={montserrat}
+                                specialGothic={specialGothicExpandedOne}
+                                t={w}
+                              />
+                            )}
+                            {currentStep === 1 && (
+                              <StepFeatures
+                                formData={formData}
+                                setFormData={setFormData}
+                                montserrat={montserrat}
+                                t={w}
+                              />
+                            )}
+                            {currentStep === 2 && (
+                              <StepBudget
+                                formData={formData}
+                                setFormData={setFormData}
+                                montserrat={montserrat}
+                                t={w}
+                              />
+                            )}
+                            {currentStep === 3 && (
+                              <StepTimeline
+                                formData={formData}
+                                setFormData={setFormData}
+                                montserrat={montserrat}
+                                t={w}
+                              />
+                            )}
+                            {currentStep === 4 && (
+                              <StepDescription
+                                formData={formData}
+                                setFormData={setFormData}
+                                montserrat={montserrat}
+                                t={w}
+                              />
+                            )}
+                            {currentStep === 5 && (
+                              <StepContact
+                                formData={formData}
+                                setFormData={setFormData}
+                                montserrat={montserrat}
+                                t={w}
+                              />
+                            )}
+                          </motion.div>
+                        </AnimatePresence>
+                      </div>
+                    </motion.div>
                   </div>
 
                   <div className="shrink-0 border-t border-white/5 bg-[#0a0a0a]">
                     <AnimatePresence>
                       {showHint && (
-                        <motion.p
-                          initial={{
-                            opacity: 0,
-                            y: shouldReduceMotion ? 0 : -4,
-                          }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0 }}
+                        <motion.div
+                          className="overflow-hidden"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
                           transition={stepTransition}
-                          className={`${montserrat.className} px-6 pb-2 pt-3 text-center text-[0.8rem] text-brand/70`}
                         >
-                          {hintMessage()}
-                        </motion.p>
+                          <p
+                            className={`${montserrat.className} px-6 pb-2 pt-3 text-center text-[0.8rem] text-brand/70`}
+                          >
+                            {hintMessage()}
+                          </p>
+                        </motion.div>
                       )}
                     </AnimatePresence>
 
@@ -425,7 +490,7 @@ export default function ProjectWizard() {
                       </button>
                       <button
                         onClick={
-                          currentStep === totalSteps - 1
+                          isLastStep
                             ? formData.contact === "Whatsapp"
                               ? handleWhatsapp
                               : handleSubmit
@@ -438,13 +503,36 @@ export default function ProjectWizard() {
                             : "cursor-not-allowed bg-white/10 text-white/30"
                         }`}
                       >
-                        {currentStep === totalSteps - 1
-                          ? formData.contact === "Whatsapp"
-                            ? w.openWhatsapp
-                            : isSending
-                              ? w.sending
-                              : w.send
-                          : w.continue}
+                        <motion.span
+                          className="inline-block overflow-hidden"
+                          initial={false}
+                          animate={{ width: labelSize?.width ?? "auto" }}
+                          transition={resizeTransition}
+                        >
+                          <span
+                            ref={labelRef}
+                            className="relative inline-flex w-max whitespace-nowrap"
+                          >
+                            <AnimatePresence mode="popLayout" initial={false}>
+                              <motion.span
+                                key={primaryLabel}
+                                className="inline-block"
+                                initial={{
+                                  opacity: 0,
+                                  y: shouldReduceMotion ? 0 : 6,
+                                }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{
+                                  opacity: 0,
+                                  y: shouldReduceMotion ? 0 : -6,
+                                }}
+                                transition={stepTransition}
+                              >
+                                {primaryLabel}
+                              </motion.span>
+                            </AnimatePresence>
+                          </span>
+                        </motion.span>
                         <FiChevronRight size={16} />
                       </button>
                     </div>
@@ -677,6 +765,11 @@ const contactOptions = [
 ];
 
 function StepContact({ formData, setFormData, montserrat, t }: StepProps) {
+  const shouldReduceMotion = useReducedMotion();
+  const collapseTransition = {
+    duration: shouldReduceMotion ? 0 : 0.24,
+    ease: smoothEase,
+  };
   const inputClass = `${montserrat.className} w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-brand/50 transition-colors placeholder:text-white/30`;
   const labelClass = `${montserrat.className} block text-white/50 text-xs mb-1`;
 
@@ -712,7 +805,7 @@ function StepContact({ formData, setFormData, montserrat, t }: StepProps) {
                   : "border-white/10 hover:border-brand/50"
               }`}
             >
-              <span className="text-xl [&>svg]:w-5 [&>svg]:h-5">
+              <span className="text-xl text-white [&>svg]:w-5 [&>svg]:h-5">
                 {option.icon}
               </span>
               <p className={`${montserrat.className} text-white/80 text-sm`}>
@@ -722,7 +815,7 @@ function StepContact({ formData, setFormData, montserrat, t }: StepProps) {
           );
         })}
       </div>
-      <div className="mt-5 flex flex-col gap-3">
+      <div className="mt-5 flex flex-col">
         <div>
           <label className={labelClass}>{t.steps.contact.nameLabel}</label>
           <input
@@ -736,32 +829,51 @@ function StepContact({ formData, setFormData, montserrat, t }: StepProps) {
             }
           />
         </div>
-        {formData.contact === "Email" && (
-          <div>
-            <label className={labelClass}>{t.steps.contact.emailLabel}</label>
-            <input
-              type="email"
-              required
-              placeholder={t.steps.contact.emailPlaceholder}
-              autoComplete="email"
-              inputMode="email"
-              aria-invalid={emailInvalid}
-              className={emailInputClass}
-              value={formData.email}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, email: e.target.value }))
-              }
-            />
-            {emailInvalid && (
-              <p
-                className={`${montserrat.className} text-red-400/80 text-xs mt-1`}
-              >
-                {t.steps.contact.emailInvalid}
-              </p>
-            )}
-          </div>
-        )}
-        <div>
+        <AnimatePresence initial={false}>
+          {formData.contact === "Email" && (
+            <motion.div
+              key="email"
+              className="overflow-hidden"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={collapseTransition}
+            >
+              <div className="pt-3">
+                <label className={labelClass}>{t.steps.contact.emailLabel}</label>
+                <input
+                  type="email"
+                  required
+                  placeholder={t.steps.contact.emailPlaceholder}
+                  autoComplete="email"
+                  inputMode="email"
+                  aria-invalid={emailInvalid}
+                  className={emailInputClass}
+                  value={formData.email}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, email: e.target.value }))
+                  }
+                />
+                <AnimatePresence initial={false}>
+                  {emailInvalid && (
+                    <motion.p
+                      className={`${montserrat.className} overflow-hidden text-red-400/80 text-xs`}
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={collapseTransition}
+                    >
+                      <span className="block pt-1">
+                        {t.steps.contact.emailInvalid}
+                      </span>
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <div className="mt-3">
           <label className={labelClass}>{t.steps.contact.companyLabel}</label>
           <input
             type="text"
@@ -773,7 +885,7 @@ function StepContact({ formData, setFormData, montserrat, t }: StepProps) {
             }
           />
         </div>
-        <div>
+        <div className="mt-3">
           <label className={labelClass}>{t.steps.contact.howFoundLabel}</label>
           <input
             type="text"
