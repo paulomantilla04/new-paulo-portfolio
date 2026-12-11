@@ -7,11 +7,11 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
   useSyncExternalStore,
+  type RefObject,
 } from "react";
 import { flushSync } from "react-dom";
-import { AnimatePresence, motion } from "motion/react";
+import { MosaicCurtain, type MosaicCurtainHandle } from "@/components/MosaicCurtain";
 import { es } from "./dictionaries/es";
 import { en } from "./dictionaries/en";
 import type { Dictionary, Lang } from "./types";
@@ -19,14 +19,6 @@ import type { Dictionary, Lang } from "./types";
 const DICTIONARIES: Record<Lang, Dictionary> = { es, en };
 const STORAGE_KEY = "lang";
 const DEFAULT_LANG: Lang = "es";
-
-type ViewTransition = {
-  finished: Promise<void>;
-};
-
-type DocumentWithViewTransition = Document & {
-  startViewTransition?: (callback: () => void) => ViewTransition;
-};
 
 let currentLang: Lang | null = null;
 const listeners = new Set<() => void>();
@@ -58,6 +50,39 @@ function commitLang(next: Lang) {
   listeners.forEach((listener) => listener());
 }
 
+function runCurtain(
+  curtainRef: RefObject<MosaicCurtainHandle | null>,
+  targetRef: RefObject<Lang | null>,
+) {
+  const curtain = curtainRef.current;
+  const target = targetRef.current;
+  if (!target) return;
+
+  if (!curtain) {
+    targetRef.current = null;
+    commitLang(target);
+    return;
+  }
+
+  curtain.play(target === "en" ? 1 : -1, {
+    onCovered: () => {
+      const next = targetRef.current;
+      if (next && next !== readStoredLang()) {
+        flushSync(() => commitLang(next));
+      }
+    },
+    onDone: () => {
+      const next = targetRef.current;
+      if (next && next !== readStoredLang()) {
+        // El usuario cambió de idioma durante el reveal: otra pasada.
+        runCurtain(curtainRef, targetRef);
+      } else {
+        targetRef.current = null;
+      }
+    },
+  });
+}
+
 type LanguageContextValue = {
   lang: Lang;
   setLang: (lang: Lang) => void;
@@ -71,66 +96,35 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     readStoredLang,
     getServerLang,
   );
-  const [fallbackVeil, setFallbackVeil] = useState(false);
-  const fallbackTimerRef = useRef<number | null>(null);
+  const curtainRef = useRef<MosaicCurtainHandle>(null);
+  // Último idioma pedido mientras la cortina está en curso (clics rápidos).
+  const targetRef = useRef<Lang | null>(null);
 
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
 
-  useEffect(() => {
-    return () => {
-      if (fallbackTimerRef.current !== null) {
-        window.clearTimeout(fallbackTimerRef.current);
-      }
-    };
-  }, []);
-
   const setLang = useCallback(
     (next: Lang) => {
-      if (next === lang) return;
+      const pending = targetRef.current ?? readStoredLang();
+      if (next === pending) return;
 
       const prefersReducedMotion =
         window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ??
         false;
 
       if (prefersReducedMotion) {
+        curtainRef.current?.cancel();
+        targetRef.current = null;
         commitLang(next);
         return;
       }
 
-      const doc = document as DocumentWithViewTransition;
-
-      if (typeof doc.startViewTransition === "function") {
-        document.documentElement.setAttribute("data-lang-transition", "");
-        try {
-          const transition = doc.startViewTransition(() => {
-            flushSync(() => {
-              commitLang(next);
-            });
-          });
-          transition.finished.finally(() => {
-            document.documentElement.removeAttribute("data-lang-transition");
-          });
-        } catch {
-          document.documentElement.removeAttribute("data-lang-transition");
-          commitLang(next);
-        }
-        return;
-      }
-
-      // Fallback for browsers without View Transitions API
-      if (fallbackTimerRef.current !== null) {
-        window.clearTimeout(fallbackTimerRef.current);
-      }
-      setFallbackVeil(true);
-      fallbackTimerRef.current = window.setTimeout(() => {
-        commitLang(next);
-        setFallbackVeil(false);
-        fallbackTimerRef.current = null;
-      }, 140);
+      targetRef.current = next;
+      if (curtainRef.current?.isRunning()) return;
+      runCurtain(curtainRef, targetRef);
     },
-    [lang],
+    [],
   );
 
   const value = useMemo(() => ({ lang, setLang }), [lang, setLang]);
@@ -138,18 +132,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   return (
     <LanguageContext.Provider value={value}>
       {children}
-      <AnimatePresence>
-        {fallbackVeil && (
-          <motion.div
-            aria-hidden
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.14, ease: "easeInOut" }}
-            className="pointer-events-none fixed inset-0 z-300 bg-black/50 backdrop-blur-xs"
-          />
-        )}
-      </AnimatePresence>
+      <MosaicCurtain ref={curtainRef} />
     </LanguageContext.Provider>
   );
 }
