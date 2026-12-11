@@ -22,7 +22,7 @@ export default function Footer() {
   return (
     <footer
       id="contacto"
-      className="relative w-full bg-black py-16 px-6 flex flex-col items-center justify-center gap-6 text-center overflow-hidden"
+      className="relative w-full bg-black pt-16 pb-28 md:py-16 px-6 flex flex-col items-center justify-center gap-6 text-center overflow-hidden"
     >
       <div className="pointer-events-none absolute inset-0 z-0">
         <PatternWaves

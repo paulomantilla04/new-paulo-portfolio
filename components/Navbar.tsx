@@ -1,12 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Montserrat } from "next/font/google";
-import { AnimatePresence, motion } from "motion/react";
-import { RiCloseLine, RiMenuLine } from "@remixicon/react";
+import {
+  RiBriefcase4Line,
+  RiCodeBoxLine,
+  RiHome5Line,
+  RiMailLine,
+} from "@remixicon/react";
 import { useT } from "@/lib/i18n/context";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { GooeyNav } from "@/components/ui/gooey-nav";
 import { THEME } from "@/lib/theme";
+import GradualBlur from "@/components/GradualBlur";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -14,15 +20,34 @@ const montserrat = Montserrat({
 });
 
 const SECTION_IDS = ["inicio", "experiencia", "proyectos", "contacto"] as const;
+type SectionId = (typeof SECTION_IDS)[number];
+
+const SECTION_ICONS: Record<SectionId, React.ReactNode> = {
+  inicio: <RiHome5Line />,
+  experiencia: <RiBriefcase4Line />,
+  proyectos: <RiCodeBoxLine />,
+  contacto: <RiMailLine />,
+};
+
+// opaque on purpose: the gooey neck overlaps the tiles, so any alpha shows a seam
+const BAR_COLOR = "#161616";
+
+// above section content (max z-40), below the nav/menu (z-50/z-100) and overlays
+const TOP_BLUR_Z = 45;
+
+// fallback for browsers without `scrollend`
+const SCROLL_LOCK_MS = 1000;
 
 export default function Navbar() {
   const t = useT();
   const SECTIONS = SECTION_IDS.map((id) => ({ id, label: t.nav[id] }));
-  const [activeId, setActiveId] = useState<string>("inicio");
-  const [isOpen, setIsOpen] = useState(false);
+  const [activeId, setActiveId] = useState<SectionId>("inicio");
+  // while a click-triggered smooth scroll runs, ignore the sections it passes through
+  const scrollLock = useRef(false);
+  const cancelScrollLock = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    const elements = SECTIONS.map((s) => document.getElementById(s.id)).filter(
+    const elements = SECTION_IDS.map((id) => document.getElementById(id)).filter(
       (el): el is HTMLElement => el !== null
     );
 
@@ -31,8 +56,8 @@ export default function Navbar() {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
+          if (entry.isIntersecting && !scrollLock.current) {
+            setActiveId(entry.target.id as SectionId);
           }
         });
       },
@@ -41,96 +66,103 @@ export default function Navbar() {
 
     elements.forEach((el) => observer.observe(el));
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancelScrollLock.current?.();
+    };
   }, []);
 
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    e.preventDefault();
+  const scrollToSection = (id: SectionId) => {
     setActiveId(id);
-    setIsOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    cancelScrollLock.current?.();
+    scrollLock.current = true;
+    const release = () => {
+      scrollLock.current = false;
+      window.clearTimeout(timer);
+      window.removeEventListener("scrollend", release);
+      if (cancelScrollLock.current === release) cancelScrollLock.current = null;
+    };
+    const timer = window.setTimeout(release, SCROLL_LOCK_MS);
+    cancelScrollLock.current = release;
+    window.addEventListener("scrollend", release);
+
+    target.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
     <>
-      <nav className={`${montserrat.className} hidden md:flex fixed top-6 left-1/2 -translate-x-1/2 z-100 items-center gap-2 px-2 py-2 rounded-2xl bg-black/40 backdrop-blur-md border-[6px] border-black/20`}>
-        {SECTIONS.map((section) => {
-          const isActive = activeId === section.id;
-          return (
-            <a
-              key={section.id}
-              href={`#${section.id}`}
-              onClick={(e) => handleClick(e, section.id)}
-              className={`group relative px-5 py-2 font-bold cursor-pointer select-none z-10 transition-colors duration-200 ${
-                isActive ? "text-brand-foreground" : "text-white hover:text-brand"
-              }`}
-            >
-              <motion.div
-                className="absolute inset-0 bg-brand rounded-xl -z-10"
-                initial={false}
-                animate={{ opacity: isActive ? 1 : 0 }}
-                transition={{ duration: 0.2, ease: "easeInOut" }}
-              />
-              {!isActive && (
-                <span
-                  aria-hidden
-                  className="absolute inset-0 -z-10 rounded-xl bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-                />
-              )}
-              {section.label}
-            </a>
-          );
-        })}
-        <div className="ml-1 border-l border-white/10 pl-1">
+      {/* hidden by breakpoint, not unmounted: GradualBlur re-measures itself once it is shown */}
+      <GradualBlur
+        position="top"
+        target="page"
+        height="7rem"
+        strength={2}
+        layers={6}
+        curve="bezier"
+        exponential
+        tint="rgba(0, 0, 0, 0.45)"
+        autoHide
+        zIndex={TOP_BLUR_Z}
+        className="hidden md:block"
+      />
+      <GradualBlur
+        position="bottom"
+        target="page"
+        height="calc(6.5rem + env(safe-area-inset-bottom, 0px))"
+        strength={1.5}
+        layers={6}
+        curve="bezier"
+        exponential
+        tint="rgba(0, 0, 0, 0.35)"
+        autoHide="scroll"
+        zIndex={TOP_BLUR_Z}
+        className="md:hidden"
+      />
+      <div
+        className={`${montserrat.className} hidden md:flex fixed top-6 left-1/2 -translate-x-1/2 z-100 items-center gap-2`}
+      >
+        {/* items carry no href: GooeyNav renders buttons, so next/link and usePathname stay out of the hash scrolling */}
+        <GooeyNav
+          items={SECTIONS.map((s) => s.label)}
+          value={SECTION_IDS.indexOf(activeId)}
+          onChange={(i) => scrollToSection(SECTION_IDS[i])}
+          activeColor={THEME.brand}
+          activeLabelColor={THEME.brandForeground}
+          barColor={BAR_COLOR}
+          inactiveLabelColor="#fff"
+          itemClassName="font-bold text-base leading-5 select-none hover:text-brand"
+        />
+        <div className="rounded-xl" style={{ backgroundColor: BAR_COLOR }}>
           <LanguageSwitcher />
         </div>
-      </nav>
+      </div>
 
-      <button
-        type="button"
-        aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen((v) => !v)}
-        className="md:hidden fixed top-6 right-6 z-50 p-3 rounded-2xl bg-black/40 backdrop-blur-md border-[6px] border-black/20 text-brand cursor-pointer"
+      {/* mobile dock: icons only, the active section also shows its label (~335px wide with "Experiencia") */}
+      <div
+        className={`${montserrat.className} md:hidden fixed left-1/2 -translate-x-1/2 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-100 flex items-center gap-2`}
       >
-        {isOpen ? <RiCloseLine size={24} /> : <RiMenuLine size={24} />}
-      </button>
-
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: -8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: -8 }}
-            transition={{ duration: 0.2, ease: "easeInOut" }}
-            className={`${montserrat.className} md:hidden fixed top-20 right-6 z-100 min-w-45 flex flex-col gap-1 p-2 rounded-2xl bg-black/80 backdrop-blur-md border-[6px] border-black/20 origin-top-right`}
-          >
-            {SECTIONS.map((section) => {
-              const isActive = activeId === section.id;
-              return (
-                <a
-                  key={section.id}
-                  href={`#${section.id}`}
-                  onClick={(e) => handleClick(e, section.id)}
-                  style={{ color: isActive ? THEME.brandForeground : "#fff" }}
-                  className="relative px-5 py-3 font-bold cursor-pointer select-none z-10 transition-colors duration-200 text-center rounded-xl"
-                >
-                  <motion.div
-                    className="absolute inset-0 bg-brand rounded-xl -z-10"
-                    initial={false}
-                    animate={{ opacity: isActive ? 1 : 0 }}
-                    transition={{ duration: 0.2, ease: "easeInOut" }}
-                  />
-                  {section.label}
-                </a>
-              );
-            })}
-            <div className="mt-1 border-t border-white/10 pt-2 flex justify-center">
-              <LanguageSwitcher />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <GooeyNav
+          items={SECTIONS.map((s) => ({ label: s.label, icon: SECTION_ICONS[s.id] }))}
+          value={SECTION_IDS.indexOf(activeId)}
+          onChange={(i) => scrollToSection(SECTION_IDS[i])}
+          size="sm"
+          separation={10}
+          radius={12}
+          activeLabelOnly
+          activeColor={THEME.brand}
+          activeLabelColor={THEME.brandForeground}
+          barColor={BAR_COLOR}
+          inactiveLabelColor="#fff"
+          itemClassName="font-bold px-2.5 py-2.5 text-[13px] leading-5 select-none [&_svg]:size-[18px]"
+        />
+        <div className="rounded-xl" style={{ backgroundColor: BAR_COLOR }}>
+          <LanguageSwitcher compact />
+        </div>
+      </div>
     </>
   );
 }

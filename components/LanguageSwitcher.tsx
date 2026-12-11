@@ -37,7 +37,12 @@ const FLAGS: Record<Lang, React.ReactNode> = {
   en: <UKFlag />,
 };
 
-export default function LanguageSwitcher() {
+type LanguageSwitcherProps = {
+  // tighter padding for the mobile dock, matching the GooeyNav item height
+  compact?: boolean;
+};
+
+export default function LanguageSwitcher({ compact = false }: LanguageSwitcherProps) {
   const { lang, setLang } = useLang();
   const t = useT();
   const nextLang: Lang = lang === "es" ? "en" : "es";
@@ -49,7 +54,7 @@ export default function LanguageSwitcher() {
       aria-label={`${t.language.label}: ${nextLabel}`}
       title={nextLabel}
       onClick={() => setLang(nextLang)}
-      className={`${montserrat.className} flex items-center gap-2 rounded-xl px-4 py-2 font-bold text-white hover:bg-white/10 hover:text-brand cursor-pointer select-none transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand`}
+      className={`${montserrat.className} flex items-center rounded-xl font-bold text-white cursor-pointer ${compact ? "gap-1.5 px-2.5 py-2.5 text-[13px] leading-5 active:bg-white/10" : "gap-2 px-4 py-2 hover:bg-white/10 hover:text-brand"} select-none transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand`}
     >
       {FLAGS[lang]}
       {lang.toUpperCase()}
