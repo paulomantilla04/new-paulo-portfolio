@@ -34,6 +34,29 @@ const specialGothicExpandedOne = Special_Gothic_Expanded_One({
 
 const PROJECTS = [
   {
+    id: "lachicharra",
+    title: "La Chicharra",
+    tags: [
+      "Next.js",
+      "Tailwind CSS",
+      "TypeScript",
+      "Convex",
+      "Better Auth",
+      "Stripe",
+      "Resend",
+      "Motion",
+    ],
+    images: [
+      "/lachicharra/1.webp",
+      "/lachicharra/2.webp",
+      "/lachicharra/3.webp",
+      "/lachicharra/4.webp",
+      "/lachicharra/5.webp",
+    ],
+    github: null,
+    website: "https://lachicharra.paulomantilla.dev/",
+  },
+  {
     id: "citalo",
     title: "Cítalo",
     tags: [

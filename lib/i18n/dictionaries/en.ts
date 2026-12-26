@@ -64,6 +64,21 @@ export const en: Dictionary = {
     nextImage: "Next image",
     closeImage: "Close",
     items: {
+      lachicharra: {
+        subtitle: "Real-time team trivia game",
+        highlights: [
+          "Built a real-time team trivia game that runs in the browser: a game board on the TV, plus a host console and buzzers on phones, all kept in sync with Convex.",
+          "Implemented private rooms that players join with a code or QR, a PIN-protected host role, and a 4-round match with score multipliers plus a Fast Money round.",
+          "Integrated user accounts and one-time Stripe payments for room passes; guests play for free without signing up.",
+        ],
+        captions: [
+          "Home page",
+          "Room lobby on the TV",
+          "Game board on the TV",
+          "Fast Money round",
+          "Host console and buzzer on phones",
+        ],
+      },
       citalo: {
         subtitle: "Appointment Management SaaS",
         highlights: [

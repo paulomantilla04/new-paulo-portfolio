@@ -64,6 +64,21 @@ export const es = {
     nextImage: "Imagen siguiente",
     closeImage: "Cerrar",
     items: {
+      lachicharra: {
+        subtitle: "Juego de preguntas en tiempo real",
+        highlights: [
+          "Desarrollé un juego de preguntas por equipos en tiempo real que se juega en el navegador: tablero en la TV, consola del conductor y buzzers en el celular, sincronizados con Convex.",
+          "Implementé salas privadas a las que se entra con código o QR, con PIN para el conductor, y una partida de 4 rondas con multiplicadores más Dinero Rápido.",
+          "Integré cuentas de usuario y pagos únicos con Stripe para comprar el pase de una sala; los invitados juegan gratis y sin registrarse.",
+        ],
+        captions: [
+          "Página principal",
+          "Lobby de la sala en la TV",
+          "Tablero de juego en la TV",
+          "Ronda de Dinero Rápido",
+          "Consola del conductor y buzzer en el celular",
+        ],
+      },
       citalo: {
         subtitle: "SaaS de Gestión de Citas",
         highlights: [
